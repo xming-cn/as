@@ -4,7 +4,7 @@ A lightweight AWS role switcher written in Go.
 
 ### Configuration
 
-Create ~/.aws/as and define your roles under the [roles] section:
+Create `~/.aws/as` and define your roles under the `[roles]` section:
 
 ```ini
 [roles]
