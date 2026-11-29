@@ -2,6 +2,20 @@
 
 A lightweight AWS role switcher written in Go. 
 
+### Install
+
+#### Option 1: Download
+
+Download the latest binary from [Releases](https://github.com/xming-cn/as/releases) and add it to your PATH.
+
+#### Option 2: Go Install
+
+```bash
+go install github.com/xming-cn/as@latest
+```
+
+Requires Go 1.27+ installed and GOBIN (or GOPATH/bin) in your PATH.
+
 ### Configuration
 
 Create `~/.aws/as` and define your roles under the `[roles]` section:
