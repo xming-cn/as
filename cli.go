@@ -8,10 +8,7 @@ import (
 	"charm.land/huh/v2"
 )
 
-func ParseArguments() (string, string, error) {
-	var targetRoleArn string
-	var method string
-
+func ParseArguments() (config RoleConfig, method string, err error) {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "console", "aksk", "assume":
@@ -28,27 +25,32 @@ func ParseArguments() (string, string, error) {
 		}
 	}
 
-	if err := selectParameters(&targetRoleArn, &method); err != nil {
+	if err := selectParameters(&config, &method); err != nil {
 		log.Fatalf("Complete parameters: %v", err)
 	}
-	return targetRoleArn, method, nil
+	return config, method, nil
 }
 
-func selectParameters(targetRoleArn, method *string) error {
-	roleOptions, err := LoadRoles()
+func selectParameters(roleConfig *RoleConfig, method *string) error {
+	roles, err := LoadRoles()
 	if err != nil {
 		return fmt.Errorf("Failed to load roles: %v", err)
 	}
 
+	options := make([]huh.Option[RoleConfig], 0, len(roles))
+	for _, c := range roles {
+		options = append(options, huh.NewOption(c.Alias, c))
+	}
+
 	groups := []*huh.Group{
 		huh.NewGroup(
-			huh.NewSelect[string]().
+			huh.NewSelect[RoleConfig]().
 				Title("Select an AWS Role").
-				Options(roleOptions...).
-				Value(targetRoleArn).
+				Options(options...).
+				Value(roleConfig).
 				DescriptionFunc(func() string {
-					return *targetRoleArn
-				}, targetRoleArn),
+					return fmt.Sprintf("%v %v", roleConfig.ARN, roleConfig.Duration)
+				}, roleConfig),
 		),
 	}
 

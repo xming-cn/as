@@ -43,10 +43,8 @@ func AsConsole(targetRoleArn string, credentials aws.Credentials) error {
 }
 
 func AsAKSK(targetRoleArn string, credentials aws.Credentials) error {
-	fmt.Printf("Role: %s\n", targetRoleArn[13:])
 	fmt.Printf("Access Key: %v\nSecret Key: %v\nSession Token: %v\n",
 		credentials.AccessKeyID, credentials.SecretAccessKey, credentials.SessionToken)
-	fmt.Printf("Expiration: %s\n", credentials.Expires.Local().Format("2006-01-02 15:04:05 MST"))
 	return nil
 }
 
@@ -60,6 +58,5 @@ func AsAssume(targetRoleArn string, credentials aws.Credentials) error {
 	} else {
 		fmt.Printf("Execute '$env:AWS_DEFAULT_PROFILE=\"as\"' to switch role as \"%v\".\n", targetRoleArn[13:])
 	}
-	fmt.Printf("Expiration: %s\n", credentials.Expires.Local().Format("2006-01-02 15:04:05 MST"))
 	return nil
 }

@@ -8,13 +8,14 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 )
 
-func AssumeTo(targetRoleArn string) (aws.Credentials, error) {
+func AssumeTo(targetRoleArn string, duration time.Duration) (aws.Credentials, error) {
 	cfg, err := config.LoadDefaultConfig(
 		context.Background(),
 		config.WithSharedConfigProfile("default"),
@@ -27,6 +28,7 @@ func AssumeTo(targetRoleArn string) (aws.Credentials, error) {
 	credentials, err := stsClient.AssumeRole(context.Background(), &sts.AssumeRoleInput{
 		RoleArn:         aws.String(targetRoleArn),
 		RoleSessionName: aws.String("As"),
+		DurationSeconds: aws.Int32(int32(duration.Seconds())),
 	})
 	if err != nil {
 		return aws.Credentials{}, fmt.Errorf("Failed to assume role: %v", err)

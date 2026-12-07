@@ -18,14 +18,19 @@ Requires Go 1.27+ installed and GOBIN (or GOPATH/bin) in your PATH.
 
 ### Configuration
 
-Create `~/.aws/as` and define your roles under the `[roles]` section:
+Create `~/.aws/as` and define each role under its own `[<role_alias>]` section:
 
 ```ini
-[roles]
+[role1_alias]
 role1_alias = <ROLE1_ARN>
+duration = 8h
+
+[role2_alias]
 role2_alias = <ROLE2_ARN>
-operations = arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>
-administrator = arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>
+# default duration is 1h
+
+[administrator]
+arn = arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>
 ```
 
 ### Usage

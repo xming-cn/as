@@ -1,15 +1,22 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
-	"charm.land/huh/v2"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"gopkg.in/ini.v1"
 )
+
+type RoleConfig struct {
+	Alias    string
+	ARN      string        `ini:"arn"`
+	Duration time.Duration `ini:"duration"`
+}
 
 func UpdateProfile(creds aws.Credentials) error {
 	path, err := os.UserHomeDir()
@@ -33,36 +40,53 @@ func UpdateProfile(creds aws.Credentials) error {
 	return cfg.SaveToIndent(filePath, "")
 }
 
-func LoadRoles() ([]huh.Option[string], error) {
+func LoadRoles() ([]RoleConfig, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("get user home dir: %w", err)
 	}
 
 	path := filepath.Join(home, ".aws", "as")
-
 	cfg, err := ini.Load(path)
 	if err != nil {
-		return nil, fmt.Errorf("load role config: %w", err)
+		return nil, fmt.Errorf("load role config %q: %w", path, err)
 	}
 
-	section := cfg.Section("roles")
-	keys := section.Keys()
+	res := make([]RoleConfig, 0)
+	var errs []error
 
-	options := make([]huh.Option[string], 0, len(keys))
-
-	for _, key := range keys {
-		arn := strings.TrimSpace(key.Value())
-		if arn == "" {
+	for _, section := range cfg.Sections() {
+		name := section.Name()
+		if name == ini.DefaultSection {
 			continue
 		}
 
-		options = append(options, huh.NewOption(key.Name(), arn))
+		arnKey, err := section.GetKey("arn")
+		if err != nil || strings.TrimSpace(arnKey.String()) == "" {
+			errs = append(errs, fmt.Errorf("role %q: missing arn", name))
+			continue
+		}
+
+		duration := time.Hour
+		if section.HasKey("duration") {
+			d, err := section.Key("duration").Duration()
+			if err != nil || d <= 0 {
+				errs = append(errs, fmt.Errorf("role %q: invalid duration %q", name, section.Key("duration").String()))
+				continue
+			}
+			duration = d
+		}
+
+		res = append(res, RoleConfig{
+			Alias:    name,
+			ARN:      strings.TrimSpace(arnKey.String()),
+			Duration: duration,
+		})
 	}
 
-	if len(options) == 0 {
-		return nil, fmt.Errorf("no roles configured in %s", path)
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
 	}
 
-	return options, nil
+	return res, nil
 }
