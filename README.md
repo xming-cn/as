@@ -22,11 +22,11 @@ Create `~/.aws/as` and define each role under its own `[<role_alias>]` section:
 
 ```ini
 [role1_alias]
-role1_alias = <ROLE1_ARN>
+arn = <ROLE1_ARN>
 duration = 8h
 
 [role2_alias]
-role2_alias = <ROLE2_ARN>
+arn = <ROLE2_ARN>
 # default duration is 1h
 
 [administrator]
