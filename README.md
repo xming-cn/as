@@ -42,3 +42,7 @@ as aksk         # Display temporary credentials
 as assume       # Update the "as" profile in ~/.aws/credentials
 as help         # Show help
 ```
+
+### How It Works
+
+`as` reads your configured roles from `~/.aws/as`, requests temporary credentials via AWS STS (`AssumeRole`) using your `default` profile, and either generates a federated console login URL, prints the temporary keys, or saves them to `~/.aws/credentials` under the `[as]` profile.
